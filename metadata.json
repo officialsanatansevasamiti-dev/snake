@@ -1,0 +1,8 @@
+{
+  "name": "Remix DG Snake Royale",
+  "description": "A 3D royal multiplayer snake arena featuring real-time social friendships, live player directory, private voice communication, 8 interconnected kingdom worlds, 12 premium 3D snake skins, and orchestral soundtrack by DG Developers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

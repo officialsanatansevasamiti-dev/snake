@@ -1,0 +1,435 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- GLOBAL SAFETY NET: Default-Deny Catch-All ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidStringList(val, maxSize) {
+      return val is list && val.size() <= maxSize && (val.size() == 0 || val[0] is string);
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidPrivateUser(data, userId) {
+      return data.userId == userId &&
+        data.playerCode is string && data.playerCode.size() >= 4 && data.playerCode.size() <= 20 &&
+        data.username is string && data.username.size() >= 2 && data.username.size() <= 32 &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        data.selectedSkinId is string && data.selectedSkinId.size() >= 2 && data.selectedSkinId.size() <= 40 &&
+        data.selectedArenaId is string && data.selectedArenaId.size() >= 2 && data.selectedArenaId.size() <= 40 &&
+        (!('bestScore' in data) || (data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000)) &&
+        (!('totalScore' in data) || (data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000)) &&
+        (!('crownsWon' in data) || (data.crownsWon is int && data.crownsWon >= 0 && data.crownsWon <= 1000000)) &&
+        (!('matchesPlayed' in data) || (data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000)) &&
+        (!('eliminations' in data) || (data.eliminations is int && data.eliminations >= 0 && data.eliminations <= 10000000)) &&
+        (!('achievements' in data) || isValidStringList(data.achievements, 40)) &&
+        (!('blockedUserIds' in data) || isValidStringList(data.blockedUserIds, 100)) &&
+        (!('allowFriendRequests' in data) || data.allowFriendRequests is bool) &&
+        (!('allowVoiceFromFriends' in data) || data.allowVoiceFromFriends is bool) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.userId == userId &&
+        data.playerCode is string && data.playerCode.size() >= 4 && data.playerCode.size() <= 20 &&
+        data.username is string && data.username.size() >= 2 && data.username.size() <= 32 &&
+        data.usernameLower is string && data.usernameLower.size() >= 2 && data.usernameLower.size() <= 32 &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        data.selectedSkinId is string && data.selectedSkinId.size() >= 2 && data.selectedSkinId.size() <= 40 &&
+        isValidOptionalString(data, 'selectedArenaId', 40) &&
+        (!('bestScore' in data) || (data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000)) &&
+        (!('totalScore' in data) || (data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000)) &&
+        (!('crownsWon' in data) || (data.crownsWon is int && data.crownsWon >= 0 && data.crownsWon <= 1000000)) &&
+        (!('matchesPlayed' in data) || (data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000)) &&
+        (!('eliminations' in data) || (data.eliminations is int && data.eliminations >= 0 && data.eliminations <= 10000000)) &&
+        data.online is bool &&
+        data.voiceAvailable is bool &&
+        isValidOptionalString(data, 'currentArenaId', 64) &&
+        isValidOptionalString(data, 'rankTitle', 32) &&
+        (!('lastSeenAt' in data) || isValidTimestamp(data.lastSeenAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFriendship(data) {
+      return data.memberUids is list && data.memberUids.size() == 2 &&
+        data.memberUids[0] is string && data.memberUids[1] is string &&
+        data.memberUids[0] != data.memberUids[1] &&
+        data.requesterId is string && data.requesterId in data.memberUids &&
+        data.recipientId is string && data.recipientId in data.memberUids &&
+        data.requesterId != data.recipientId &&
+        data.status in ['PENDING', 'ACCEPTED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidArenaRoom(data) {
+      return data.worldId is string && data.worldId.size() >= 2 && data.worldId.size() <= 40 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 60 &&
+        isValidOptionalString(data, 'crownHolderId', 128) &&
+        isValidOptionalString(data, 'crownHolderName', 32) &&
+        data.crownScore is int && data.crownScore >= 0 && data.crownScore <= 100000000 &&
+        data.status in ['ACTIVE', 'MAINTENANCE'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidArenaPlayer(data, playerId) {
+      return data.userId == playerId &&
+        data.playerCode is string && data.playerCode.size() >= 4 && data.playerCode.size() <= 20 &&
+        data.username is string && data.username.size() >= 2 && data.username.size() <= 32 &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        data.skinId is string && data.skinId.size() >= 2 && data.skinId.size() <= 40 &&
+        data.score is int && data.score >= 0 && data.score <= 100000000 &&
+        data.length is int && data.length >= 1 && data.length <= 500 &&
+        (!('posX' in data) || (data.posX is number && data.posX >= -250 && data.posX <= 250)) &&
+        (!('posZ' in data) || (data.posZ is number && data.posZ >= -250 && data.posZ <= 250)) &&
+        (!('heading' in data) || (data.heading is number && data.heading >= -100 && data.heading <= 100)) &&
+        data.alive is bool &&
+        data.voiceReady is bool &&
+        data.crown is bool &&
+        data.online is bool &&
+        isValidTimestamp(data.lastHeartbeatAt) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVoiceSession(data) {
+      return data.memberUids is list && data.memberUids.size() >= 2 && data.memberUids.size() <= 6 &&
+        data.memberUids[0] is string &&
+        data.hostId is string && data.hostId in data.memberUids &&
+        data.roomType in ['PRIVATE', 'GROUP'] &&
+        data.roomTitle is string && data.roomTitle.size() >= 1 && data.roomTitle.size() <= 60 &&
+        data.status in ['RINGING', 'ACTIVE', 'ENDED'] &&
+        isValidStringList(data.acceptedUids, 6) &&
+        isValidStringList(data.mutedUids, 6) &&
+        isValidOptionalString(data, 'sdpOffer', 12000) &&
+        isValidOptionalString(data, 'sdpAnswer', 12000) &&
+        isValidOptionalString(data, 'arenaId', 64) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidIceCandidate(data) {
+      return data.memberUids is list && data.memberUids.size() >= 2 && data.memberUids.size() <= 6 &&
+        data.senderId is string && data.senderId in data.memberUids &&
+        data.candidate is string && data.candidate.size() >= 1 && data.candidate.size() <= 1024 &&
+        isValidOptionalString(data, 'sdpMid', 64) &&
+        data.sdpMLineIndex is int && data.sdpMLineIndex >= 0 && data.sdpMLineIndex <= 16 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidNotification(data, userId) {
+      return data.recipientId == userId &&
+        data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 32 &&
+        data.type in ['FRIEND_REQUEST', 'FRIEND_ACCEPTED', 'ARENA_INVITE', 'REACTION', 'VOICE_CALL', 'CROWN_TAKEN'] &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 240 &&
+        isValidOptionalString(data, 'arenaId', 64) &&
+        isValidOptionalString(data, 'sessionId', 128) &&
+        data.read is bool &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidRecentPlayer(data, otherUserId) {
+      return data.otherUserId == otherUserId &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 32 &&
+        data.playerCode is string && data.playerCode.size() >= 4 && data.playerCode.size() <= 20 &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        data.skinId is string && data.skinId.size() >= 2 && data.skinId.size() <= 40 &&
+        data.arenaId is string && data.arenaId.size() >= 2 && data.arenaId.size() <= 64 &&
+        data.lastScore is int && data.lastScore >= 0 && data.lastScore <= 100000000 &&
+        isValidTimestamp(data.playedAt);
+    }
+
+    function isValidMatchRecord(data) {
+      return data.worldId is string && data.worldId.size() >= 2 && data.worldId.size() <= 40 &&
+        data.score is int && data.score >= 0 && data.score <= 100000000 &&
+        data.peakRank is int && data.peakRank >= 1 && data.peakRank <= 1000 &&
+        data.eliminations is int && data.eliminations >= 0 && data.eliminations <= 1000 &&
+        data.heldCrown is bool &&
+        data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        isValidTimestamp(data.playedAt);
+    }
+
+    function isValidReport(data) {
+      return data.reporterId == request.auth.uid &&
+        data.reportedUserId is string && data.reportedUserId.size() >= 1 && data.reportedUserId.size() <= 128 &&
+        data.reportedUserId != request.auth.uid &&
+        data.reason in ['HARASSMENT', 'VOICE_ABUSE', 'CHEATING', 'INAPPROPRIATE_NAME', 'SPAM'] &&
+        isValidOptionalString(data, 'details', 500) &&
+        data.status == 'OPEN' &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // --- /users/{userId} (strictly private owner data) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        incoming().keys().hasAll(['userId', 'playerCode', 'username', 'selectedSkinId', 'selectedArenaId', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'playerCode', 'username', 'avatarUrl', 'selectedSkinId', 'selectedArenaId',
+          'bestScore', 'totalScore', 'crownsWon', 'matchesPlayed', 'eliminations',
+          'achievements', 'blockedUserIds', 'allowFriendRequests', 'allowVoiceFromFriends',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidPrivateUser(incoming(), userId);
+
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidPrivateUser(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'avatarUrl', 'selectedSkinId', 'selectedArenaId',
+          'bestScore', 'totalScore', 'crownsWon', 'matchesPlayed', 'eliminations',
+          'achievements', 'blockedUserIds', 'allowFriendRequests', 'allowVoiceFromFriends',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Notifications subcollection
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(notificationId) &&
+          isSignedIn() &&
+          incoming().senderId == request.auth.uid &&
+          incoming().keys().hasAll(['recipientId', 'senderId', 'senderName', 'type', 'message', 'read', 'createdAt']) &&
+          incoming().keys().hasOnly(['recipientId', 'senderId', 'senderName', 'type', 'message', 'arenaId', 'sessionId', 'read', 'createdAt']) &&
+          incoming().read == false &&
+          isValidNotification(incoming(), userId);
+
+        allow update: if isValidId(userId) && isValidId(notificationId) &&
+          isOwner(userId) &&
+          isValidNotification(incoming(), userId) &&
+          incoming().recipientId == existing().recipientId &&
+          incoming().senderId == existing().senderId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+
+        allow delete: if isValidId(userId) && isValidId(notificationId) && isOwner(userId);
+      }
+
+      // Recent players subcollection
+      match /recent_players/{otherUserId} {
+        allow get: if isValidId(userId) && isValidId(otherUserId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create, update: if isValidId(userId) && isValidId(otherUserId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['otherUserId', 'username', 'playerCode', 'skinId', 'arenaId', 'lastScore', 'playedAt']) &&
+          incoming().keys().hasOnly(['otherUserId', 'username', 'playerCode', 'avatarUrl', 'skinId', 'arenaId', 'lastScore', 'playedAt']) &&
+          isValidRecentPlayer(incoming(), otherUserId);
+
+        allow delete: if isValidId(userId) && isValidId(otherUserId) && isOwner(userId);
+      }
+
+      // Match history subcollection
+      match /match_history/{matchId} {
+        allow get: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(matchId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['worldId', 'score', 'peakRank', 'eliminations', 'heldCrown', 'durationSec', 'playedAt']) &&
+          incoming().keys().hasOnly(['worldId', 'score', 'peakRank', 'eliminations', 'heldCrown', 'durationSec', 'playedAt']) &&
+          isValidMatchRecord(incoming());
+
+        allow delete: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+      }
+    }
+
+    // --- /public_profiles/{userId} (NO PII — public game cards for directory & leaderboards) ---
+    match /public_profiles/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.userId is string;
+
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        incoming().keys().hasAll(['userId', 'playerCode', 'username', 'usernameLower', 'selectedSkinId', 'online', 'voiceAvailable', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'playerCode', 'username', 'usernameLower', 'avatarUrl',
+          'selectedSkinId', 'selectedArenaId', 'bestScore', 'totalScore',
+          'crownsWon', 'matchesPlayed', 'eliminations', 'online', 'voiceAvailable',
+          'currentArenaId', 'rankTitle', 'lastSeenAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidPublicProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'usernameLower', 'avatarUrl', 'selectedSkinId', 'selectedArenaId',
+          'bestScore', 'totalScore', 'crownsWon', 'matchesPlayed', 'eliminations',
+          'online', 'voiceAvailable', 'currentArenaId', 'rankTitle', 'lastSeenAt', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // --- /friendships/{friendshipId} ---
+    match /friendships/{friendshipId} {
+      allow get: if isValidId(friendshipId) && isSignedIn() && request.auth.uid in existing().memberUids;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isValidId(friendshipId) && isSignedIn() &&
+        incoming().keys().hasAll(['memberUids', 'requesterId', 'recipientId', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['memberUids', 'requesterId', 'recipientId', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().requesterId == request.auth.uid &&
+        incoming().status == 'PENDING' &&
+        isValidFriendship(incoming());
+
+      allow update: if isValidId(friendshipId) && isSignedIn() &&
+        isValidFriendship(incoming()) &&
+        request.auth.uid in existing().memberUids &&
+        incoming().memberUids == existing().memberUids &&
+        incoming().requesterId == existing().requesterId &&
+        incoming().recipientId == existing().recipientId &&
+        incoming().createdAt == existing().createdAt &&
+        existing().status == 'PENDING' &&
+        incoming().status == 'ACCEPTED' &&
+        request.auth.uid == existing().recipientId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(friendshipId) && isSignedIn() && request.auth.uid in existing().memberUids;
+    }
+
+    // --- /arenas/{arenaId} & /arenas/{arenaId}/players/{playerId} ---
+    match /arenas/{arenaId} {
+      allow get: if isValidId(arenaId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.status == 'ACTIVE';
+
+      allow create: if isValidId(arenaId) && isSignedIn() &&
+        incoming().keys().hasAll(['worldId', 'title', 'crownScore', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['worldId', 'title', 'crownHolderId', 'crownHolderName', 'crownScore', 'status', 'createdAt', 'updatedAt']) &&
+        isValidArenaRoom(incoming());
+
+      allow update: if isValidId(arenaId) && isSignedIn() &&
+        isValidArenaRoom(incoming()) &&
+        incoming().worldId == existing().worldId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['crownHolderId', 'crownHolderName', 'crownScore', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /players/{playerId} {
+        allow get: if isValidId(arenaId) && isValidId(playerId) && isSignedIn();
+        allow list: if isSignedIn() && resource.data.online == true;
+
+        allow create: if isValidId(arenaId) && isValidId(playerId) &&
+          isOwner(playerId) &&
+          incoming().keys().hasAll([
+            'userId', 'playerCode', 'username', 'skinId', 'score', 'length',
+            'alive', 'voiceReady', 'crown', 'online', 'lastHeartbeatAt', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'playerCode', 'username', 'avatarUrl', 'skinId', 'score', 'length',
+            'posX', 'posZ', 'heading', 'alive', 'voiceReady', 'crown', 'online',
+            'lastHeartbeatAt', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidArenaPlayer(incoming(), playerId);
+
+        allow update: if isValidId(arenaId) && isValidId(playerId) &&
+          isOwner(playerId) &&
+          isValidArenaPlayer(incoming(), playerId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'username', 'avatarUrl', 'skinId', 'score', 'length',
+            'posX', 'posZ', 'heading', 'alive', 'voiceReady', 'crown', 'online',
+            'lastHeartbeatAt', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(arenaId) && isValidId(playerId) && isOwner(playerId);
+      }
+    }
+
+    // --- /voice_sessions/{sessionId} & /voice_sessions/{sessionId}/candidates/{candidateId} ---
+    match /voice_sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isSignedIn() && request.auth.uid in existing().memberUids;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isValidId(sessionId) && isSignedIn() &&
+        incoming().keys().hasAll(['memberUids', 'hostId', 'roomType', 'roomTitle', 'status', 'acceptedUids', 'mutedUids', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['memberUids', 'hostId', 'roomType', 'roomTitle', 'status', 'acceptedUids', 'mutedUids', 'sdpOffer', 'sdpAnswer', 'arenaId', 'createdAt', 'updatedAt']) &&
+        incoming().hostId == request.auth.uid &&
+        request.auth.uid in incoming().memberUids &&
+        isValidVoiceSession(incoming());
+
+      allow update: if isValidId(sessionId) && isSignedIn() &&
+        isValidVoiceSession(incoming()) &&
+        request.auth.uid in existing().memberUids &&
+        existing().status != 'ENDED' &&
+        incoming().hostId == existing().hostId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().memberUids == existing().memberUids &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'acceptedUids', 'mutedUids', 'sdpOffer', 'sdpAnswer', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(sessionId) && isSignedIn() && request.auth.uid in existing().memberUids;
+
+      match /candidates/{candidateId} {
+        allow get: if isValidId(sessionId) && isValidId(candidateId) && isSignedIn() && request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isValidId(sessionId) && isValidId(candidateId) && isSignedIn() &&
+          request.auth.uid in incoming().memberUids &&
+          incoming().senderId == request.auth.uid &&
+          incoming().keys().hasAll(['memberUids', 'senderId', 'candidate', 'sdpMLineIndex', 'createdAt']) &&
+          incoming().keys().hasOnly(['memberUids', 'senderId', 'candidate', 'sdpMid', 'sdpMLineIndex', 'createdAt']) &&
+          isValidIceCandidate(incoming());
+
+        allow delete: if isValidId(sessionId) && isValidId(candidateId) && isSignedIn() && request.auth.uid in existing().memberUids;
+      }
+    }
+
+    // --- /reports/{reportId} ---
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && isSignedIn() && existing().reporterId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.reporterId == request.auth.uid;
+
+      allow create: if isValidId(reportId) && isSignedIn() &&
+        incoming().keys().hasAll(['reporterId', 'reportedUserId', 'reason', 'status', 'createdAt']) &&
+        incoming().keys().hasOnly(['reporterId', 'reportedUserId', 'reason', 'details', 'status', 'createdAt']) &&
+        isValidReport(incoming());
+    }
+  }
+}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DG Snake Royale — Account &amp; Data Deletion</title>
+  <style>
+    :root {
+      --bg: #0f050a;
+      --surface: #1b0b12;
+      --surface-2: #24101a;
+      --gold: #f0c954;
+      --text: #f7efe2;
+      --muted: #cbb6be;
+      --border: rgba(240, 201, 84, 0.28);
+      --danger: #e54868;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #27101c 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 16px 56px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header, section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      font-size: 12px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    h1 { margin: 6px 0 8px; font-size: 27px; }
+    h2 { margin: 0 0 10px; font-size: 19px; color: var(--gold); }
+    p, li { color: var(--muted); font-size: 15px; }
+    ul, ol { padding-left: 20px; margin: 8px 0 0; }
+    label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      margin-right: 10px;
+    }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(240, 201, 84, 0.08);
+      color: var(--text);
+      display: none;
+      font-size: 14px;
+    }
+    a { color: var(--gold); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">DG Developers • Data Safety &amp; Account Deletion</div>
+      <h1>Delete Account &amp; Data — DG Snake Royale</h1>
+      <p>
+        App: <strong>DG Snake Royale</strong> (<code>dg.sanke.vrxtbk</code>) &nbsp;|&nbsp;
+        Support Email: <a href="mailto:mishrarsrs001@gmail.com">mishrarsrs001@gmail.com</a>
+      </p>
+      <a class="btn btn-outline" href="./privacy-policy.html">Read Privacy Policy</a>
+      <a class="btn btn-outline" href="./index.html">Legal Home</a>
+    </header>
+
+    <section>
+      <h2>Option 1: Instant In-App Account Deletion (Recommended)</h2>
+      <p>You can permanently delete your account and all cloud/local data immediately inside DG Snake Royale:</p>
+      <ol>
+        <li>Open <strong>DG Snake Royale</strong> on your Android device.</li>
+        <li>Go to <strong>Settings</strong> (or open <strong>Privacy Policy &amp; Terms</strong> inside Settings).</li>
+        <li>Tap <strong>Delete Account &amp; All Data</strong>.</li>
+        <li>Check the confirmation box and tap <strong>Permanently Delete</strong> (verify with Google if prompted).</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Option 2: Request Account Deletion via Web / Email</h2>
+      <p>
+        If you have already uninstalled the app or cannot sign in, submit a deletion request below.
+        Your email client will open with a pre-filled deletion request to
+        <strong>mishrarsrs001@gmail.com</strong>. Requests are processed within <strong>7 days</strong>.
+      </p>
+      <form id="deleteForm">
+        <label for="accountType">Account Type</label>
+        <select id="accountType" required>
+          <option value="Google Sign-In (Cloud Account)">Google Sign-In (Cloud Account)</option>
+          <option value="Local Username & Password Account">Local Username &amp; Password Account</option>
+        </select>
+
+        <label for="identifier">Google Email or In-Game Username / Player ID</label>
+        <input id="identifier" type="text" placeholder="e.g. player@gmail.com or RoyalViper_42" required />
+
+        <label for="notes">Additional Details (Optional)</label>
+        <textarea id="notes" rows="3" placeholder="Any extra details to help verify account ownership"></textarea>
+
+        <button class="btn btn-danger" type="submit">Submit Account Deletion Request</button>
+      </form>
+      <div id="statusBox" class="status-box"></div>
+    </section>
+
+    <section>
+      <h2>What Data Is Deleted vs. Retained</h2>
+      <ul>
+        <li>
+          <strong>Permanently Deleted Immediately (In-App) / Within 7 Days (Email):</strong>
+          Firebase Authentication user record, public &amp; private player profile, display name,
+          avatar photo, arena scores, match history, friendships &amp; friend requests, recent players,
+          notifications, active arena presence, and WebRTC voice call signaling sessions.
+        </li>
+        <li>
+          <strong>Retained Only Where Legally / Safety Required:</strong>
+          Abuse/safety moderation reports submitted against or by an account may be retained in
+          anonymized/audit form only as necessary to enforce platform safety and prevent abuse.
+          AdMob telemetry is governed directly by Google's retention policies.
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      &copy; 2026 DG Developers — DG Snake Royale. Contact: mishrarsrs001@gmail.com
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("deleteForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var type = document.getElementById("accountType").value;
+      var id = document.getElementById("identifier").value.trim();
+      var notes = document.getElementById("notes").value.trim();
+      var subject = encodeURIComponent("DG Snake Royale — Account Deletion Request (" + id + ")");
+      var body = encodeURIComponent(
+        "Hello DG Developers,\n\n" +
+        "Please permanently delete my DG Snake Royale (dg.sanke.vrxtbk) account and all associated data.\n\n" +
+        "Account Type: " + type + "\n" +
+        "Email / Username / Player ID: " + id + "\n" +
+        "Notes: " + (notes || "None") + "\n\n" +
+        "I understand this deletion is permanent."
+      );
+      var status = document.getElementById("statusBox");
+      status.style.display = "block";
+      status.innerHTML =
+        "Opening your email app to send the deletion request to <strong>mishrarsrs001@gmail.com</strong>. " +
+        "If your email app did not open automatically, please email <strong>mishrarsrs001@gmail.com</strong> " +
+        "with your account identifier (<code>" + id.replace(/</g, "&lt;") + "</code>).";
+      window.location.href = "mailto:mishrarsrs001@gmail.com?subject=" + subject + "&body=" + body;
+    });
+  </script>
+</body>
+</html>

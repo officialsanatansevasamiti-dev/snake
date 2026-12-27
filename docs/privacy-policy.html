@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DG Snake Royale — Privacy Policy</title>
+  <style>
+    :root {
+      --bg: #0f050a;
+      --surface: #1b0b12;
+      --surface-2: #24101a;
+      --gold: #f0c954;
+      --gold-dim: #c59d34;
+      --text: #f7efe2;
+      --muted: #cbb6be;
+      --border: rgba(240, 201, 84, 0.28);
+      --danger: #ff6b8a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #27101c 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 16px 56px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      font-size: 12px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: 28px;
+      color: var(--text);
+    }
+    .meta {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .nav {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      color: var(--gold);
+      background: var(--surface-2);
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #1d1103;
+      border-color: var(--gold);
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      color: var(--gold);
+    }
+    p, li {
+      color: var(--muted);
+      font-size: 15px;
+    }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    a { color: var(--gold); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">DG Developers • Legal &amp; Privacy</div>
+      <h1>Privacy Policy — DG Snake Royale</h1>
+      <div class="meta">
+        App Package: <strong>dg.sanke.vrxtbk</strong> &nbsp;|&nbsp;
+        Effective Date: <strong>December 27, 2026</strong> &nbsp;|&nbsp;
+        Contact: <a href="mailto:mishrarsrs001@gmail.com">mishrarsrs001@gmail.com</a>
+      </div>
+      <div class="nav">
+        <a class="btn btn-primary" href="./delete-account.html">Account &amp; Data Deletion</a>
+        <a class="btn" href="./index.html">Legal Home</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>1. Overview &amp; Online Requirement</h2>
+      <p>
+        DG Developers ("we", "our", "us") built <strong>DG Snake Royale</strong> as an online multiplayer
+        3D arcade game supported by advertisements. This Privacy Policy describes what information is
+        collected, how it is used, how third-party services process data, and how you can permanently
+        delete your account and data at any time.
+      </p>
+      <p>
+        An active internet connection is required to run DG Snake Royale for multiplayer arenas,
+        cloud synchronization, social features, and live advertisements.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Information We Collect</h2>
+      <ul>
+        <li>
+          <strong>Account &amp; Profile Information:</strong> When you sign in with Google (Firebase
+          Authentication), we receive your Firebase User ID (UID), display name, and optional profile
+          photo URL. If you create a username &amp; password account on your device, your password is
+          protected using salted PBKDF2-HMAC-SHA256 hashing.
+        </li>
+        <li>
+          <strong>Profile Photos:</strong> If you choose a custom avatar, DG Snake Royale uses the
+          zero-permission Android Photo Picker. We never request broad storage or gallery access.
+        </li>
+        <li>
+          <strong>Gameplay &amp; Social Data:</strong> Arena scores, match history, achievements,
+          unlocked/equipped skins, friendships, friend requests, notifications, and player moderation
+          reports stored in Google Cloud Firestore.
+        </li>
+        <li>
+          <strong>Voice Chat (Optional):</strong> Microphone access (<code>RECORD_AUDIO</code>) is
+          requested only when you explicitly start or accept a private/group voice call with accepted
+          friends. Peer-to-peer WebRTC voice audio is transmitted live and is never recorded or stored
+          on our servers.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Advertising &amp; Third-Party Services</h2>
+      <p>DG Snake Royale integrates the following Google services:</p>
+      <ul>
+        <li>
+          <strong>Google AdMob</strong> (App ID: <code>ca-app-pub-5402925418465544~1126237495</code>)
+          for Banner, Native Advanced, and optional Rewarded Video ads (such as Match Revive and
+          2× Score Bonus). AdMob may collect your Advertising ID, IP address, coarse device
+          information, and ad interaction metrics in accordance with
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.
+        </li>
+        <li>
+          <strong>Google Firebase Authentication &amp; Cloud Firestore</strong> for secure login,
+          leaderboards, multiplayer arena state, and social features.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Data Security &amp; Retention</h2>
+      <p>
+        All network traffic is encrypted in transit via HTTPS/TLS. Cloud Firestore access is protected
+        by zero-trust security rules scoped to authenticated user ownership and verified friendships.
+        We retain your account and gameplay records only for as long as your account remains active or
+        until you request deletion.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Account &amp; Data Deletion Rights</h2>
+      <p>
+        You may permanently delete your account and all associated data immediately inside the app
+        (<strong>Settings → Delete Account &amp; All Data</strong>) or via our dedicated
+        <a href="./delete-account.html">Account &amp; Data Deletion page</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Children's Privacy</h2>
+      <p>
+        DG Snake Royale is not directed to children under the age of 13 (or the minimum digital consent
+        age in your jurisdiction) without verifiable parental consent. If you believe a child has
+        provided personal information, contact us at
+        <a href="mailto:mishrarsrs001@gmail.com">mishrarsrs001@gmail.com</a> for immediate removal.
+      </p>
+    </section>
+
+    <section>
+      <h2>7. Policy Updates &amp; Contact</h2>
+      <p>
+        We may update this Privacy Policy from time to time to reflect app updates or legal
+        requirements. Any updates will be published on this page and inside the app.
+      </p>
+      <p>
+        <strong>Developer:</strong> DG Developers<br />
+        <strong>Email:</strong> <a href="mailto:mishrarsrs001@gmail.com">mishrarsrs001@gmail.com</a>
+      </p>
+    </section>
+
+    <footer>
+      &copy; 2026 DG Developers — DG Snake Royale. All rights reserved.
+    </footer>
+  </div>
+</body>
+</html>

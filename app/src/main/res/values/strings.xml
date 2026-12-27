@@ -1,0 +1,67 @@
+<resources>
+    <string name="app_name">DG Snake Royale</string>
+    <string name="brand_name">DG DEVELOPERS</string>
+    <string name="tagline">RULE THE ARENA. OWN THE CROWN.</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_play_now">Play Now</string>
+    <string name="action_friends">Friends</string>
+    <string name="action_live_players">Live Players</string>
+    <string name="action_skins">Snake Collection</string>
+    <string name="action_arenas">Arena Selection</string>
+    <string name="action_leaderboards">Leaderboards</string>
+    <string name="action_profile">Player Profile</string>
+    <string name="action_achievements">Achievements</string>
+    <string name="action_voice_rooms">Voice Rooms</string>
+    <string name="action_notifications">Notifications</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="cd_app_emblem">DG Snake Royale Royal Serpent Emblem</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_crown">Royal Crown</string>
+    <string name="cd_mic_toggle">Toggle microphone</string>
+    <string name="cd_speaker_toggle">Toggle speakerphone</string>
+    <string name="cd_disconnect_voice">Disconnect voice call</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_boost">Speed boost</string>
+    <string name="voice_consent_title">Private Voice Session</string>
+    <string name="voice_consent_message">Microphone access is requested only after both accepted friends consent. Audio is never recorded or transmitted silently.</string>
+    <string name="voice_turn_notice">Voice signaling uses Cloud Firestore in real time. Peer-to-peer NAT traversal across different cellular networks requires a STUN/TURN relay configured in Voice Settings.</string>
+    <string name="empty_live_players">No other real players are currently connected to this arena. Invite friends to join the royal match!</string>
+    <string name="empty_friends">Your royal circle is empty. Search by username or Player ID to send a friend request.</string>
+    <string name="empty_requests">No pending friend requests right now.</string>
+    <string name="empty_recent">Play a match in any arena to see players you met recently.</string>
+    <string name="empty_leaderboard">Arena champions will appear here once players complete matches.</string>
+    <string name="empty_notifications">All royal decrees and invitations are up to date.</string>
+
+    <!-- AdMob Configuration (DG Snake Royale) -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-5402925418465544~1126237495</string>
+    <string name="admob_banner_id" translatable="false">ca-app-pub-5402925418465544/2949941700</string>
+    <string name="admob_native_id" translatable="false">ca-app-pub-5402925418465544/6036104198</string>
+    <string name="admob_rewarded_id" translatable="false">ca-app-pub-5402925418465544/2288430871</string>
+    <string name="ad_badge_label">AD</string>
+    <string name="ad_revive_button">Watch Ad to Revive</string>
+    <string name="ad_revive_sub">Keep your score + 3.5s Royal Shield</string>
+    <string name="ad_double_score_button">Watch Ad: 2× Score Bonus</string>
+    <string name="ad_boost_start_title">Royal 2× Start</string>
+    <string name="ad_boost_start_subtitle">Watch short video for 2× score (45s)</string>
+    <string name="ad_boost_active">2× Score Ready for Next Match!</string>
+    <string name="ad_unavailable_toast">Ad is loading, please try again in a moment.</string>
+
+    <!-- Online-Only Enforcement Gate -->
+    <string name="offline_gate_title">Internet Connection Required</string>
+    <string name="offline_gate_message">DG Snake Royale is an online-only arena and cannot be played offline. Please turn on Wi-Fi or Mobile Data to continue.</string>
+    <string name="offline_retry_button">Retry Connection</string>
+    <string name="offline_settings_button">Open Network Settings</string>
+    <string name="offline_checking">Checking internet connection…</string>
+    <string name="offline_still_disconnected">No active internet detected. Turn on Wi-Fi or Mobile Data.</string>
+
+    <!-- Privacy Policy & Account Deletion -->
+    <string name="privacy_policy_title">Privacy Policy &amp; Terms</string>
+    <string name="privacy_policy_subtitle">DG Snake Royale • Updated Dec 27, 2026</string>
+    <string name="delete_account_title">Delete Account &amp; Data</string>
+    <string name="delete_account_warning">This permanently deletes your profile, scores, match history, friendships, notifications, and sign-in credentials. This action cannot be undone.</string>
+    <string name="delete_account_confirm_check">I understand all my account data will be permanently deleted</string>
+    <string name="delete_account_confirm_btn">Permanently Delete</string>
+    <string name="developer_contact_email" translatable="false">mishrarsrs001@gmail.com</string>
+</resources>

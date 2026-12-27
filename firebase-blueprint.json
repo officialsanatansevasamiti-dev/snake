@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Owner-isolated player account state, preferences, privacy settings, and progression.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "playerCode": { "type": "string", "description": "Unique searchable royal Player ID (e.g., DG-8A2F)." },
+        "username": { "type": "string", "description": "Player display name." },
+        "avatarUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "selectedSkinId": { "type": "string", "description": "Active 3D snake skin ID." },
+        "selectedArenaId": { "type": "string", "description": "Preferred arena world ID." },
+        "bestScore": { "type": "integer", "description": "Highest single-match score." },
+        "totalScore": { "type": "integer", "description": "Cumulative score across matches." },
+        "crownsWon": { "type": "integer", "description": "Total crowns claimed." },
+        "matchesPlayed": { "type": "integer", "description": "Total matches played." },
+        "eliminations": { "type": "integer", "description": "Total eliminations achieved." },
+        "achievements": { "type": "array", "description": "Unlocked achievement IDs (max 30)." },
+        "blockedUserIds": { "type": "array", "description": "Blocked player UIDs (max 100)." },
+        "allowFriendRequests": { "type": "boolean", "description": "Whether incoming friend requests are permitted." },
+        "allowVoiceFromFriends": { "type": "boolean", "description": "Whether accepted friends may send voice invites." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "playerCode", "username", "selectedSkinId", "selectedArenaId", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public royal player card for live directory, leaderboards, and friend search.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "playerCode": { "type": "string" },
+        "username": { "type": "string" },
+        "usernameLower": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "selectedSkinId": { "type": "string" },
+        "selectedArenaId": { "type": "string" },
+        "bestScore": { "type": "integer" },
+        "totalScore": { "type": "integer" },
+        "crownsWon": { "type": "integer" },
+        "matchesPlayed": { "type": "integer" },
+        "eliminations": { "type": "integer" },
+        "online": { "type": "boolean" },
+        "voiceAvailable": { "type": "boolean" },
+        "currentArenaId": { "type": "string" },
+        "rankTitle": { "type": "string" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "playerCode", "username", "usernameLower", "selectedSkinId", "online", "voiceAvailable", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Persistent bilateral friendship edge or pending request between two real players.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array", "description": "Exactly two sorted Firebase Auth UIDs." },
+        "requesterId": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "requesterId", "recipientId", "status", "createdAt", "updatedAt"]
+    },
+    "ArenaRoom": {
+      "title": "ArenaRoom",
+      "description": "Live royal multiplayer arena state including legitimate crown ownership.",
+      "type": "object",
+      "properties": {
+        "worldId": { "type": "string" },
+        "title": { "type": "string" },
+        "crownHolderId": { "type": "string" },
+        "crownHolderName": { "type": "string" },
+        "crownScore": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "MAINTENANCE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["worldId", "title", "status", "crownScore", "createdAt", "updatedAt"]
+    },
+    "ArenaPlayer": {
+      "title": "ArenaPlayer",
+      "description": "Real-time presence and snake state of a genuinely connected player inside an arena.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "playerCode": { "type": "string" },
+        "username": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "skinId": { "type": "string" },
+        "score": { "type": "integer" },
+        "length": { "type": "integer" },
+        "posX": { "type": "number" },
+        "posZ": { "type": "number" },
+        "heading": { "type": "number" },
+        "alive": { "type": "boolean" },
+        "voiceReady": { "type": "boolean" },
+        "crown": { "type": "boolean" },
+        "online": { "type": "boolean" },
+        "lastHeartbeatAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "playerCode", "username", "skinId", "score", "length", "alive", "online", "crown", "voiceReady", "lastHeartbeatAt", "createdAt", "updatedAt"]
+    },
+    "VoiceSession": {
+      "title": "VoiceSession",
+      "description": "Real-time WebRTC signaling and explicit-consent session for private or group voice chat.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "hostId": { "type": "string" },
+        "roomType": { "type": "string", "enum": ["PRIVATE", "GROUP"] },
+        "roomTitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["RINGING", "ACTIVE", "ENDED"] },
+        "acceptedUids": { "type": "array" },
+        "mutedUids": { "type": "array" },
+        "sdpOffer": { "type": "string" },
+        "sdpAnswer": { "type": "string" },
+        "arenaId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "hostId", "roomType", "roomTitle", "status", "acceptedUids", "mutedUids", "createdAt", "updatedAt"]
+    },
+    "IceCandidate": {
+      "title": "IceCandidate",
+      "description": "Denormalized WebRTC ICE candidate for signaling exchange.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "candidate": { "type": "string" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "senderId", "candidate", "sdpMLineIndex", "createdAt"]
+    },
+    "RoyalNotification": {
+      "title": "RoyalNotification",
+      "description": "Friend request, invite, quick reaction, crown event, or incoming voice call notification.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "type": { "type": "string", "enum": ["FRIEND_REQUEST", "FRIEND_ACCEPTED", "ARENA_INVITE", "REACTION", "VOICE_CALL", "CROWN_TAKEN"] },
+        "message": { "type": "string" },
+        "arenaId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderName", "type", "message", "read", "createdAt"]
+    },
+    "RecentPlayer": {
+      "title": "RecentPlayer",
+      "description": "Snapshot of another real player met during a recent arena match.",
+      "type": "object",
+      "properties": {
+        "otherUserId": { "type": "string" },
+        "username": { "type": "string" },
+        "playerCode": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "skinId": { "type": "string" },
+        "arenaId": { "type": "string" },
+        "lastScore": { "type": "integer" },
+        "playedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["otherUserId", "username", "playerCode", "skinId", "arenaId", "lastScore", "playedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Player's completed royal arena match record.",
+      "type": "object",
+      "properties": {
+        "worldId": { "type": "string" },
+        "score": { "type": "integer" },
+        "peakRank": { "type": "integer" },
+        "eliminations": { "type": "integer" },
+        "heldCrown": { "type": "boolean" },
+        "durationSec": { "type": "integer" },
+        "playedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["worldId", "score", "peakRank", "eliminations", "heldCrown", "durationSec", "playedAt"]
+    },
+    "PlayerReport": {
+      "title": "PlayerReport",
+      "description": "Safety and abuse moderation report filed by an authenticated player.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reason": { "type": "string", "enum": ["HARASSMENT", "VOICE_ABUSE", "CHEATING", "INAPPROPRIATE_NAME", "SPAM"] },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUserId", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Private owner-scoped player account & progression."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/RoyalNotification" },
+      "description": "Inbox notifications sent to the user."
+    },
+    "/users/{userId}/recent_players/{otherUserId}": {
+      "schema": { "$ref": "#/entities/RecentPlayer" },
+      "description": "Players recently encountered in multiplayer arenas."
+    },
+    "/users/{userId}/match_history/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Completed match history scoped to the user."
+    },
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public profile directory for search, friends, and leaderboards."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Bilateral friendship edges and requests."
+    },
+    "/arenas/{arenaId}": {
+      "schema": { "$ref": "#/entities/ArenaRoom" },
+      "description": "Live multiplayer arena rooms and crown ownership."
+    },
+    "/arenas/{arenaId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/ArenaPlayer" },
+      "description": "Real-time connected players inside an arena."
+    },
+    "/voice_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/VoiceSession" },
+      "description": "Explicit-consent voice session state and WebRTC SDP signaling."
+    },
+    "/voice_sessions/{sessionId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidate" },
+      "description": "WebRTC ICE candidates for session participants."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/PlayerReport" },
+      "description": "Moderation and safety reports submitted by players."
+    }
+  }
+}
